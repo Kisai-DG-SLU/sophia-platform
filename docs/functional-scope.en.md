@@ -121,6 +121,8 @@ Every piece of information carries a set of **tags** defined by the administrato
 
 The reference implementation runs on a single node with entry-level GPUs — see [POC infrastructure](../deploy/infrastructure.en.md). Today, a single 16 GB card (PCIe 3.0 x8) carries the language model, shared by chat, modules and agents: a mixture-of-experts model part of which stays in RAM, computed by the CPU. Voice, images and embedding run on CPU. The target has **three cards**: the first two carry the language model together, split **by layers** (chat, school, agents); the third carries perception (vision, OCR, voice), embedding, the graph and the small models — see [Inference and Hardware](concepts/11-inference-materiel.en.md).
 
+**Tablets**: the household's tablets, older models, are for family use only. No professional use is designed or served on them; professional use on a tablet will go through a recent model.
+
 ---
 
 ## Trajectory
