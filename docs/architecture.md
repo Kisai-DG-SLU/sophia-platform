@@ -149,6 +149,7 @@ La réforme française de la facturation électronique impose à toute entrepris
 | sophia-interface | l'interface de discussion, devenue le dashboard, hors de la portée de l'agent de déploiement ; ses sorties vers les applications sont explicites |
 | sophia-workflow | l'outil de visualisation, même raison |
 | sophia-workspace | la bureautique : fichiers et édition en ligne |
+| sophia-fichiers-pro | les documents de l'activité, réservés au groupe entreprise : une seconde instance de la bureautique (fichiers et édition en ligne) derrière son propre proxy d'authentification, sans sortie vers Internet ; Sophia les lit sous l'identité de la personne, en lecture seule |
 | sophia-messagerie | chat permanent du foyer : XMPP (Converse.js et Prosody), en service, en recette, affiché dans le dashboard, avec « dis à » ; Matrix lisible jusqu'à la fin de la recette, puis démonté |
 | sophia-visio | visioconférence (Jitsi Meet) par le navigateur seulement, en service, en recette ; affichée dans le dashboard |
 | sophia-postes | un poste au navigateur par enfant, allumé à la demande et éteint au repos par un portier ; affiché dans le dashboard |

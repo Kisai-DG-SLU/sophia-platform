@@ -149,6 +149,7 @@ The French e-invoicing reform requires every company to receive its supplier inv
 | sophia-interface | the chat interface, now the dashboard, out of the deployment agent's reach; its egress towards applications is explicit |
 | sophia-workflow | the visualisation tool, same reason |
 | sophia-workspace | the office suite: files and online editing |
+| sophia-fichiers-pro | business documents, restricted to the entreprise group: a second instance of the office suite (files and online editing) behind its own authentication proxy, with no Internet egress; Sophia reads them under the person's identity, read-only |
 | sophia-messagerie | the household's permanent chat: XMPP (Converse.js and Prosody), in service, in acceptance testing, displayed in the dashboard, with "tell"; Matrix readable until the end of acceptance testing, then dismantled |
 | sophia-visio | video conferencing (Jitsi Meet) through the browser only, in service, in acceptance testing; displayed in the dashboard |
 | sophia-postes | one browser workstation per child, switched on on demand and off when idle by a gatekeeper; displayed in the dashboard |
