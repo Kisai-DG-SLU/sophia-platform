@@ -6,3 +6,5 @@ Type=oneshot
 ExecStart=/etc/sophia/wg-filter-check.sh
 # 2 = vérification impossible (OVN pas encore là) : pas une erreur
 SuccessExitStatus=2
+# Un oneshot n'a pas de délai par défaut : borné au-delà du pire cas du garde-fou (50 s).
+TimeoutStartSec=90

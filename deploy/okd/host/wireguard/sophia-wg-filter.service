@@ -15,7 +15,11 @@ ExecStartPost=/bin/sh -c '/etc/sophia/wg-filter-check.sh; [ $$? -ne 1 ]'
 ExecReload=/usr/sbin/nft -f /etc/sophia/wg-filter.nft
 ExecReload=/bin/sh -c '/etc/sophia/wg-filter-check.sh; [ $$? -ne 1 ]'
 ExecStop=-/usr/sbin/nft delete table inet sophia_wg
-TimeoutStartSec=120
+# Bornes : l'unité est avant network-pre.target, elle ne doit pas retenir le réseau du nœud plus d'une
+# minute. Le garde-fou borne lui-même ses appels (50 s au pire, code 2 en cas de dépassement) ; l'arrêt ne
+# fait qu'un « nft delete table ».
+TimeoutStartSec=60
+TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target

@@ -161,6 +161,12 @@ C'est le seul chemin d'administration : un changement du garde-fou s'installe av
 2. **Installation**, hors de l'heure d'usage, la session d'administration restant ouverte : `bash -n`, ancien script mis de côté sur le nœud, installation, puis **un passage identique à celui de la minuterie**, sans recharger le filtre ni redémarrer `sophia-wg-filter.service`. Attendu : `garde-fou=0`, `sophia_wg_filter_code 0` et un horodatage dans le fichier, table présente ; au passage suivant de la minuterie, l'horodatage avance.
 3. **Retour arrière en une commande** : réinstaller l'ancien script mis de côté et le lancer une fois.
 
+### Bornes de temps
+
+`sophia-wg-filter.service` tourne avant `network-pre.target` : tant qu'il n'a pas fini, le réseau du nœud attend. Au premier lancement après un démarrage, podman (avec son « system refresh ») a déjà dépassé les 120 s de l'unité, et le réseau du nœud a attendu environ 5 minutes. Le garde-fou borne donc chacun de ses appels : `crictl` à 5 s (`DELAI_CRICTL`), podman à 40 s (`DELAI_PODMAN`). Un dépassement vaut « vérification impossible » : code 2, table conservée, métrique à 2. Le minuteur refait la vérification par `crictl` 3 minutes après le démarrage. Pire cas : (5 + 1) + (40 + 4) = 50 s, sous `TimeoutStartSec=60` ; l'arrêt est borné à 15 s, et la vérification par le minuteur à 90 s.
+
+Le banc ci-dessus ne voit aucun écart (15 cas) entre la version sans bornes et la version bornée. Un podman trop lent (`DELAI_PODMAN=2`, faux podman de 30 s) rend le code 2 en 2 s, sans toucher la table.
+
 ## 6. Média de la visio
 
 La visio du [module Communication](../../../../docs/modules/communication/documentation.md) (installée, en recette) fait passer son média par **un seul port UDP**, exposé comme Forgejo par une externalIP sur `${VPN_SERVER_IP}`, et non par un NodePort : un NodePort serait joignable depuis le réseau local, et le pont n'y verrait que l'adresse de jonction d'OVN-Kubernetes. La recette du service est dans [`../../office/`](../../office/README.md#chat-permanent-et-visio).

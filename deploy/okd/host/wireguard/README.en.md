@@ -161,6 +161,12 @@ This is the only administration path: a change to the safeguard is installed wit
 2. **Installation**, outside usage hours, with the administration session kept open: `bash -n`, old script set aside on the node, installation, then **one run identical to the timer's**, without reloading the filter or restarting `sophia-wg-filter.service`. Expected: `garde-fou=0`, `sophia_wg_filter_code 0` and a timestamp in the file, table present; on the timer's next run, the timestamp moves forward.
 3. **Rollback in one command**: reinstall the old script set aside and run it once.
 
+### Time bounds
+
+`sophia-wg-filter.service` runs before `network-pre.target`: until it finishes, the node's network waits. On the first run after a boot, podman (with its "system refresh") has already exceeded the unit's 120 s, and the node's network waited about 5 minutes. The safeguard therefore bounds each of its calls: `crictl` at 5 s (`DELAI_CRICTL`), podman at 40 s (`DELAI_PODMAN`). A timeout counts as "check impossible": code 2, table kept, metric at 2. The timer redoes the check through `crictl` 3 minutes after boot. Worst case: (5 + 1) + (40 + 4) = 50 s, below `TimeoutStartSec=60`; stopping is bounded at 15 s, and the timer's check at 90 s.
+
+The bench above sees no difference (15 cases) between the unbounded and the bounded version. A podman that is too slow (`DELAI_PODMAN=2`, fake podman of 30 s) returns code 2 in 2 s, without touching the table.
+
 ## 6. Video call media
 
 The video service of the [Communication module](../../../../docs/modules/communication/documentation.en.md) (installed, in acceptance testing) carries its media over **a single UDP port**, exposed like Forgejo through an externalIP on `${VPN_SERVER_IP}`, not through a NodePort: a NodePort would be reachable from the local network, and the bridge would only see OVN-Kubernetes' join address there. The service's recipe is in [`../../office/`](../../office/README.en.md#persistent-chat-and-video-calls).
