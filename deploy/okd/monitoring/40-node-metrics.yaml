@@ -42,9 +42,12 @@ spec:
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { cpu: 100m, memory: 64Mi }
+          # Sonde sur /pret, qui ne touche pas NVML : sur /metrics, avec 1 s de délai, une lenteur du GPU rendait
+          # le pod non prêt alors que la collecte tenait. Pas de sonde de vie.
           readinessProbe:
-            httpGet: { path: /metrics, port: metrics }
+            httpGet: { path: /pret, port: metrics }
             periodSeconds: 30
+            timeoutSeconds: 5
           volumeMounts:
             - { name: code, mountPath: /app, readOnly: true }
             - { name: nvidia-libs, mountPath: /opt/nvidia-libs, readOnly: true }
