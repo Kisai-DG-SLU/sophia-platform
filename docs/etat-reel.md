@@ -1,6 +1,6 @@
 # État réel de SophIA
 
-État au **15/11/2026**, pour l'installation de référence : un serveur physique, un cluster à un nœud, un foyer. Cette page dit, brique par brique, ce qui tourne, ce qui se construit et ce qui reste prévu. Le récit est dans le [pitch](pitch.md) et l'ordre des travaux dans la [feuille de route](roadmap.md).
+État au **18/12/2026**, pour l'installation de référence : un serveur physique, un cluster à un nœud, un foyer. Cette page dit, brique par brique, ce qui tourne, ce qui se construit et ce qui reste prévu. Le récit est dans le [pitch](pitch.md) et l'ordre des travaux dans la [feuille de route](roadmap.md).
 
 Trois états :
 
@@ -19,7 +19,7 @@ Une brique n'est dite déployée que si elle tourne **et** que sa recette reprod
 | Cluster OKD à un nœud sur serveur physique | Déployé | namespaces par zone de sécurité, quotas et classes de priorité par namespace | [`deploy/`](../deploy/README.md), [`okd/cluster/`](../deploy/okd/cluster/README.md) |
 | Accès par VPN seulement | Déployé | filtre du VPN sur le nœud, avec un garde-fou qui retire la table et alerte si elle devient illisible | [`okd/host/wireguard/`](../deploy/okd/host/wireguard/README.md) |
 | Stockage local persistant | Déployé | volumes locaux désignés, volumes logiques dédiés pour les données qui grossissent | [stockage persistant](../deploy/stockage-persistant.md) |
-| Refus par défaut en entrée | Déployé, extension en cours | en place dans les applications, l'orchestration et la mémoire ; les autres namespaces suivent | [sécurité](security.md) |
+| Refus par défaut en entrée | Déployé, extension en cours | en place dans les applications, l'orchestration, la mémoire, l'identité et la forge ; les autres namespaces suivent | [sécurité](security.md) |
 | Images figées par empreinte et veille des failles | En cours | inventaire, scanner local, alerte ; montée de version décidée, jamais automatique | [sécurité](security.md#améliorations-prévues) |
 | Chiffrement du trafic interne | En cours | service par service, par les certificats de service du cluster | [sécurité](security.md) |
 | Volumes chiffrés | Prévu | pas encore en place : volumes locaux non chiffrés | [sécurité](security.md#protection-des-données) |
@@ -33,7 +33,8 @@ Une brique n'est dite déployée que si elle tourne **et** que sa recette reprod
 | Voix sur CPU (reconnaissance et synthèse) | Déployé | réponse lue à voix haute pendant qu'elle s'écrit | [`okd/inference/`](../deploy/okd/inference/README.md) |
 | Génération d'images sur CPU | Déployé | règles de protection avant la génération, classifieur sur chaque image produite | [`okd/inference/`](../deploy/okd/inference/README.md), [`okd/skills/`](../deploy/okd/skills/README.md) |
 | Routeur de modèles unifié (LiteLLM) | Déployé | local et distant derrière les mêmes alias, une clé virtuelle par usage, clé maître confinée au routeur | [`okd/core/`](../deploy/okd/core/README.md), [modèles par rôle](concepts/13-modeles-par-role.md) |
-| Mesure d'un modèle à experts (carte et mémoire vive) | En cours | avant tout changement de modèle | [feuille de route](roadmap.md) |
+| Modèle à experts en hybride (carte et mémoire vive) | Déployé | mesuré, puis en service depuis le 23/11 | [`okd/inference/`](../deploy/okd/inference/README.md) |
+| Veille des modèles locaux, mesurés contre le modèle en service | En cours | un modèle plus récent à l'essai en service depuis le 18/12, banc de mesure prévu ; le choix revient à l'administrateur | [inférence et matériel](concepts/11-inference-materiel.md) |
 | Décodage spéculatif, nouvelle série de mesures | Prévu | | |
 | Caméra : objets et visages sur CPU | Prévu | règles de consentement avant tout visage enregistré | |
 
@@ -45,10 +46,11 @@ Une brique n'est dite déployée que si elle tourne **et** que sa recette reprod
 | Stockage objet S3 | Déployé | corbeille, seau versionné pour les originaux | [`okd/storage/`](../deploy/okd/storage/README.md) |
 | Service mémoire | Déployé | originaux dans un seau versionné, registre des versions, textes validés dans la forge, validation par une seule personne, extraction des fichiers isolée | [`okd/memory/memoire/`](../deploy/okd/memory/memoire/README.md), [RAG 5D](concepts/03-rag-5d.md) |
 | Niveaux de confidentialité de la mémoire | En cours | contrôlés pour les personnes dans le service mémoire ; les agents restent au niveau public tant que le répartiteur ne transmet pas la personne servie | [feuille de route](roadmap.md) |
-| Page « Mémoire » du dashboard, outil mémoire de la discussion | En cours | page de dépôt et de validation déployée ; consultation depuis la discussion sous l'identité de la personne | [interface](../deploy/okd/apps/chat-interface/README.md) |
+| Page « Mémoire » du dashboard, outil mémoire de la discussion | En cours | page de dépôt et de validation déployée ; recherche depuis la discussion sous l'identité de la personne, extraits validés cités, en service et en recette | [interface](../deploy/okd/apps/chat-interface/README.md) |
 | Façade de la mémoire pour les agents | Prévu | | |
 | Pipeline d'ingestion | Prévu | documents lus dans le stockage objet, versés par le service mémoire | |
-| Dimension graphe | Prévu | bloquée en attendant le choix de l'image et du volume | |
+| Fiches de connaissance (format OKF) et leur consultation dans le dashboard | Prévu | une fiche par entité, proposée par Sophia, validée par une personne désignée | [RAG 5D](concepts/03-rag-5d.md) |
+| Dimension graphe | Prévu | liste fermée de types ; bloquée en attendant le choix de l'image et du volume | [RAG 5D](concepts/03-rag-5d.md) |
 
 ## Agents et orchestration
 
@@ -84,6 +86,7 @@ Une brique n'est dite déployée que si elle tourne **et** que sa recette reprod
 | « Quoi de neuf ? », « Demander à Sophia », ouverture de la bonne page par Sophia | Déployé, en recette | résumés déterministes des applications | [interface](../deploy/okd/apps/chat-interface/README.md) |
 | Se déconnecter du dashboard ferme les modules | Déployé, en recette | | [interface](../deploy/okd/apps/chat-interface/README.md) |
 | Lieux du foyer et météo | Déployé | la météo ne reçoit que le centre de la commune ; cache de secours vérifié | [interface](../deploy/okd/apps/chat-interface/README.md) |
+| Recherche web et lecture de pages | Déployé | depuis le sas, zone isolée qui sort sur Internet sans pouvoir joindre les services internes ; une page n'est lue que si son adresse vient d'une recherche ou de la personne | [sas web](../deploy/okd/dmz/README.md), [interface](../deploy/okd/apps/chat-interface/README.md) |
 | Géocodage local des adresses enregistrées | En cours | | |
 | Accès aux applications par le dashboard seul | Prévu | exception pour l'administrateur (dépannage) | [modules](modules/README.md) |
 
@@ -106,6 +109,7 @@ Une brique n'est dite déployée que si elle tourne **et** que sa recette reprod
 | Capacité | État | Détail | Recette ou fiche |
 |---|---|---|---|
 | Bureautique : fichiers et édition en ligne | Déployé, en recette | documents retrouvés, ouverts et lus depuis la discussion sous l'identité de la personne ; API REST de l'éditeur jamais exposée | [Bureautique](modules/bureautique/README.md), [recette](../deploy/okd/office/README.md) |
+| Bureautique de l'activité (seconde instance réservée au groupe entreprise) | En cours | en service, en recette : fichiers et édition en ligne, sans sortie vers Internet, lue par Sophia sous l'identité de la personne ; recette publique à venir | [architecture](architecture.md) |
 | Poste au navigateur par enfant (tablettes anciennes) | Déployé, en recette | allumé à la demande, éteint au repos | [Bureautique](modules/bureautique/README.md) |
 | Messagerie du foyer (XMPP : Prosody, Converse.js) | Déployé, en recette | salon Famille, notifications Android sans contenu, « dis à » | [recette XMPP](../deploy/okd/office/README.md#messagerie-xmpp-version-définitive), [Communication](modules/communication/README.md) |
 | Chiffrement de bout en bout refusé côté serveur | Déployé, en recette | choix du foyer : l'administrateur peut lire les salons | [recette](../deploy/okd/office/README.md#chiffrement-refusé-côté-serveur) |

@@ -1,6 +1,6 @@
 # SophIA: actual state
 
-State as of **15/11/2026**, for the reference installation: one physical server, a single-node cluster, one household. This page says, brick by brick, what runs, what is being built and what is still planned. The story is in the [pitch](pitch.en.md) and the order of work in the [roadmap](roadmap.en.md).
+State as of **18/12/2026**, for the reference installation: one physical server, a single-node cluster, one household. This page says, brick by brick, what runs, what is being built and what is still planned. The story is in the [pitch](pitch.en.md) and the order of work in the [roadmap](roadmap.en.md).
 
 Three states:
 
@@ -19,7 +19,7 @@ A brick is only called deployed if it runs **and** its reproducible recipe, or i
 | Single-node OKD cluster on a physical server | Deployed | namespaces per security zone, quotas and priority classes per namespace | [`deploy/`](../deploy/README.en.md), [`okd/cluster/`](../deploy/okd/cluster/README.en.md) |
 | Access through the VPN only | Deployed | VPN filter on the node, with a safeguard that removes the table and alerts if it becomes unreadable | [`okd/host/wireguard/`](../deploy/okd/host/wireguard/README.en.md) |
 | Persistent local storage | Deployed | named local volumes, dedicated logical volumes for data that grows | [persistent storage](../deploy/stockage-persistant.en.md) |
-| Default ingress deny | Deployed, extension in progress | in place in the applications, orchestration and memory; the other namespaces follow | [security](security.en.md) |
+| Default ingress deny | Deployed, extension in progress | in place in the applications, orchestration, memory, identity and forge; the other namespaces follow | [security](security.en.md) |
 | Images pinned by digest and vulnerability watch | In progress | inventory, local scanner, alert; version upgrades decided, never automatic | [security](security.en.md#planned-improvements) |
 | Encryption of internal traffic | In progress | service by service, with the cluster's service certificates | [security](security.en.md) |
 | Encrypted volumes | Planned | not in place yet: local volumes are not encrypted | [security](security.en.md#data-protection) |
@@ -33,7 +33,8 @@ A brick is only called deployed if it runs **and** its reproducible recipe, or i
 | Voice on CPU (recognition and synthesis) | Deployed | the answer is read aloud while it is being written | [`okd/inference/`](../deploy/okd/inference/README.en.md) |
 | Image generation on CPU | Deployed | protection rules before generation, classifier on each image produced | [`okd/inference/`](../deploy/okd/inference/README.en.md), [`okd/skills/`](../deploy/okd/skills/README.en.md) |
 | Unified model router (LiteLLM) | Deployed | local and remote behind the same aliases, one virtual key per use, master key confined to the router | [`okd/core/`](../deploy/okd/core/README.en.md), [models by role](concepts/13-modeles-par-role.en.md) |
-| Measurement of a mixture-of-experts model (GPU and RAM) | In progress | before any model change | [roadmap](roadmap.en.md) |
+| Mixture-of-experts model in hybrid mode (GPU and RAM) | Deployed | measured, then in service since 23/11 | [`okd/inference/`](../deploy/okd/inference/README.en.md) |
+| Watch on local models, measured against the model in service | In progress | a more recent model on trial in service since 18/12, measurement bench planned; the choice is the administrator's | [inference and hardware](concepts/11-inference-materiel.en.md) |
 | Speculative decoding, new series of measurements | Planned | | |
 | Camera: objects and faces on CPU | Planned | consent rules before any face is recorded | |
 
@@ -45,10 +46,11 @@ A brick is only called deployed if it runs **and** its reproducible recipe, or i
 | S3 object storage | Deployed | recycle bin, versioned bucket for originals | [`okd/storage/`](../deploy/okd/storage/README.en.md) |
 | Memory service | Deployed | originals in a versioned bucket, version registry, validated texts in the forge, validation by a single person, isolated file extraction | [`okd/memory/memoire/`](../deploy/okd/memory/memoire/README.en.md), [5D RAG](concepts/03-rag-5d.en.md) |
 | Memory confidentiality levels | In progress | enforced for people in the memory service; agents stay at the public level as long as the dispatcher does not pass on the person served | [roadmap](roadmap.en.md) |
-| Dashboard "Memory" page, memory tool of the chat | In progress | upload and validation page deployed; lookup from the chat under the person's identity | [interface](../deploy/okd/apps/chat-interface/README.en.md) |
+| Dashboard "Memory" page, memory tool of the chat | In progress | upload and validation page deployed; search from the chat under the person's identity, validated excerpts cited, in service and under acceptance testing | [interface](../deploy/okd/apps/chat-interface/README.en.md) |
 | Memory front for agents | Planned | | |
 | Ingestion pipeline | Planned | documents read from object storage, filed through the memory service | |
-| Graph dimension | Planned | blocked until the image and volume are chosen | |
+| Knowledge cards (OKF format) and their viewing in the dashboard | Planned | one card per entity, proposed by Sophia, validated by a designated person | [5D RAG](concepts/03-rag-5d.en.md) |
+| Graph dimension | Planned | closed list of types; blocked until the image and volume are chosen | [5D RAG](concepts/03-rag-5d.en.md) |
 
 ## Agents and orchestration
 
@@ -84,6 +86,7 @@ A brick is only called deployed if it runs **and** its reproducible recipe, or i
 | "What's new?", "Ask Sophia", Sophia opening the right page | Deployed, under acceptance testing | deterministic summaries from the applications | [interface](../deploy/okd/apps/chat-interface/README.en.md) |
 | Signing out of the dashboard closes the modules | Deployed, under acceptance testing | | [interface](../deploy/okd/apps/chat-interface/README.en.md) |
 | Household places and weather | Deployed | the weather service only receives the town centre; fallback cache verified | [interface](../deploy/okd/apps/chat-interface/README.en.md) |
+| Web search and page reading | Deployed | from the airlock, an isolated zone that reaches the Internet but cannot reach internal services; a page is read only if its address comes from a search or from the person | [web airlock](../deploy/okd/dmz/README.en.md), [interface](../deploy/okd/apps/chat-interface/README.en.md) |
 | Local geocoding of recorded addresses | In progress | | |
 | Access to the applications through the dashboard only | Planned | exception for the administrator (troubleshooting) | [modules](modules/README.en.md) |
 
@@ -106,6 +109,7 @@ A brick is only called deployed if it runs **and** its reproducible recipe, or i
 | Capability | State | Detail | Recipe or page |
 |---|---|---|---|
 | Office suite: files and online editing | Deployed, under acceptance testing | documents found, opened and read from the chat under the person's identity; the editor's REST API is never exposed | [Office suite](modules/bureautique/README.en.md), [recipe](../deploy/okd/office/README.en.md) |
+| Business office suite (second instance restricted to the entreprise group) | In progress | in service, under acceptance testing: files and online editing, no Internet egress, read by Sophia under the person's identity; public recipe to come | [architecture](architecture.en.md) |
 | One browser workstation per child (older tablets) | Deployed, under acceptance testing | switched on on demand, off when idle | [Office suite](modules/bureautique/README.en.md) |
 | Household messaging (XMPP: Prosody, Converse.js) | Deployed, under acceptance testing | Family room, Android notifications without content, "tell" | [XMPP recipe](../deploy/okd/office/README.en.md#xmpp-messaging-final-version), [Communication](modules/communication/README.en.md) |
 | End-to-end encryption refused on the server side | Deployed, under acceptance testing | household choice: the administrator can read the rooms | [recipe](../deploy/okd/office/README.en.md#encryption-refused-on-the-server-side) |
