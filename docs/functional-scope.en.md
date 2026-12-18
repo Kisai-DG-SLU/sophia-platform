@@ -98,7 +98,7 @@ Five confidentiality levels, from most open to most restricted: `public` > `fami
 | 2 | Relational database | timestamped facts, references to stored files, rights, metadata | PostgreSQL |
 | 3 | Vector database | semantic proximity | Qdrant |
 | 4 | Graph database | complex or cross-cutting relationships | Neo4j |
-| 5 | Note graph | human visualization, synchronized from the other layers | Obsidian |
+| 5 | Viewing | human visualization of cards, links and graph, read-only, with each person's rights, fed from the other layers | display coded in the dashboard |
 
 Details: [5D RAG](concepts/03-rag-5d.en.md).
 

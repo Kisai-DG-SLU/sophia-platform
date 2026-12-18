@@ -98,7 +98,7 @@ Cinq niveaux de confidentialité, du plus ouvert au plus restreint : `public` > 
 | 2 | Base relationnelle | faits horodatés, références des fichiers stockés, droits, métadonnées | PostgreSQL |
 | 3 | Base vectorielle | proximité sémantique | Qdrant |
 | 4 | Base graphe | relations complexes ou transverses | Neo4j |
-| 5 | Graphe de notes | visualisation humaine, synchronisée depuis les autres couches | Obsidian |
+| 5 | Consultation | visualisation humaine des fiches, des liens et du graphe, en lecture, avec les droits de chaque personne, alimentée depuis les autres couches | affichage codé dans le dashboard |
 
 Détail : [RAG 5D](concepts/03-rag-5d.md).
 

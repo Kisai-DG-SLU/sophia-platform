@@ -20,7 +20,7 @@ Ce que cela donne :
 - **Une version refusée n'entre jamais dans la forge** : sa suppression ne demande aucune réécriture de l'historique Git. Tant qu'elle attend, son texte est dans S3, d'où elle s'efface.
 - **Un service compromis peut effacer ce qui attend, jamais ce qui est validé** : la politique du seau lui refuse toute suppression sous `valide/`.
 - **Le texte extrait est gardé** : un changement de bibliothèque d'extraction ne touche pas les documents déjà déposés, et l'index se reconstruit sans relire les originaux.
-- **La forge prépare les dimensions suivantes** : chaque dépôt de niveau pourra être cloné en coffre de notes (dimension structurelle), et le registre nourrira le graphe (dimension 5). Rien de plus n'est à garder aujourd'hui.
+- **La forge prépare les dimensions suivantes** : les fiches de connaissance y seront écrites (dimension structurelle, consultées dans le dashboard), et le registre nourrira le graphe. Rien de plus n'est à garder aujourd'hui.
 
 ### Seau S3 : un seau, deux préfixes
 
@@ -422,4 +422,4 @@ Tout le service est éprouvé en mémoire contre des faux (base vectorielle avec
 - Agents au-delà de `public` quand le répartiteur transmettra la personne servie.
 - Changement de niveau d'un document, par un geste dédié ; vrai renommage.
 - Images, par le modèle de vision ; ingestion reconstruite, écrite par `proposer`.
-- Graphe (dimension 5) nourri par le registre ; coffres de notes clonés depuis la forge.
+- Graphe nourri par le registre et les liens des fiches ; fiches de connaissance (format OKF) consultées dans le dashboard.

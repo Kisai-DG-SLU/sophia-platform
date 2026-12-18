@@ -20,7 +20,7 @@ What this gives:
 - **A refused version never enters the forge**: deleting it needs no Git history rewrite. While it is pending, its text is in S3, where it can be erased.
 - **A compromised service can erase what is pending, never what is validated**: the bucket policy denies it any deletion under `valide/`.
 - **The extracted text is kept**: a change of extraction library does not affect documents already deposited, and the index can be rebuilt without re-reading the originals.
-- **The forge prepares the next dimensions**: each level repository can be cloned as a notes vault (structural dimension), and the registry will feed the graph (dimension 5). Nothing more needs to be kept today.
+- **The forge prepares the next dimensions**: knowledge cards will be written there (structural dimension, viewed in the dashboard), and the registry will feed the graph. Nothing more needs to be kept today.
 
 ### S3 bucket: one bucket, two prefixes
 
@@ -422,4 +422,4 @@ The whole service is tested in memory against fakes (vector database with filter
 - Agents beyond `public` once the dispatcher passes on the person being served.
 - Changing a document's level, through a dedicated action; real renaming.
 - Images, through the vision model; ingestion rebuilt, writing through `proposer`.
-- Graph (dimension 5) fed by the registry; notes vaults cloned from the forge.
+- Graph fed by the registry and the cards' links; knowledge cards (OKF format) viewed in the dashboard.
