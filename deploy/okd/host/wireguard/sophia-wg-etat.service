@@ -1,0 +1,11 @@
+[Unit]
+Description=SophIA - état de wg0 en métrique (interface, poignées de main des pairs)
+
+[Service]
+Type=oneshot
+# Lecture seule au noyau (netlink « wireguard ») : n'agit jamais sur wg0 ni sur ses pairs.
+ExecStart=/usr/bin/python3 -I -B /etc/sophia/wg-etat.py
+# 1 = état illisible : signalé par la métrique (sophia_wg_lecture_ok) et les alertes de 42-vpn-etat.yaml
+SuccessExitStatus=1
+# Un oneshot n'a pas de délai par défaut : la lecture netlink est bornée à 5 s.
+TimeoutStartSec=30

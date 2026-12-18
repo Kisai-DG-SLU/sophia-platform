@@ -24,6 +24,8 @@ exporteur du nœud (GPU, .prom) ────┼─ Prometheus ┤
 | Alerte de remplissage des volumes, à 80 % puis 90 % | en service |
 | Garde-fou du filtre VPN qui écrit son code en métrique | en service |
 | Instantané quotidien d'etcd qui écrit son code en métrique, et ses 2 règles (`41-etcd-sauvegarde.yaml`) | en service |
+| État de wg0 en métrique (interface, pairs, poignées de main), et ses 3 règles (`42-vpn-etat.yaml`) | en service ; chien de garde hors de la plateforme à venir |
+| État de wg0 en métrique (interface, pairs, poignées de main), et ses 3 règles (`42-vpn-etat.yaml`) | en service ; chien de garde hors de la plateforme à venir |
 | Notification de l'administrateur par Telegram, pour toutes les alertes actionnables des namespaces SophIA et de la plateforme OKD : un message par problème, puis « Résolue » | en service ; essai réel reçu |
 | Envoi par courriel de la plateforme | retiré : Telegram seul |
 | Webhook vers le répartiteur (`30-` et `31-alertmanager-config…yaml`, récepteur `/v1/alertes`) pour `sophia-core` et `sophia-workflow` | en service : le répartiteur **journalise** chaque alerte, dans la vie de son pod |
@@ -70,6 +72,8 @@ exporteur du nœud (GPU, .prom) ────┼─ Prometheus ┤
 | `alertes-telegram-ajout.py` | ajoute le récepteur Telegram et sa route en tête à la configuration générale d'un Alertmanager (`main` ou `user-workload`) ; `--telegram-seul` retire l'ancien courriel de la plateforme ; `masque` pour comparer avant et après sans rien afficher ; rejouable |
 | `40-node-metrics.yaml` | exporteur du nœud (Deployment, Service, ServiceMonitor, NetworkPolicy) et ses 8 règles : filtre VPN retiré, vérification impossible, garde-fou muet ; GPU non mesurable, mémoire pleine, température ; volume presque plein (80 %), plein (90 %) |
 | `41-etcd-sauvegarde.yaml` | 2 règles de l'instantané quotidien d'etcd : dernier instantané en échec ou refusé, aucun succès depuis 26 h |
+| `42-vpn-etat.yaml` | 3 règles de l'état de wg0 : interface tombée, aucune poignée de main depuis 30 min, état muet |
+| `42-vpn-etat.yaml` | 3 règles de l'état de wg0 : interface tombée, aucune poignée de main depuis 30 min, état muet |
 | `node-metrics/exporteur.py` | code de l'exporteur, bibliothèque standard seulement |
 | `alertmanager-main-ajout.py` | ajoute le récepteur du répartiteur et sa route en tête à la configuration de `alertmanager-main`, sans rien retirer ; rejouable (prévu) |
 

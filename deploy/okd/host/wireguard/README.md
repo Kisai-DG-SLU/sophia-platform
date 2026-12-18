@@ -30,6 +30,8 @@ Toute adresse hors de `${VPN_ADMIN_RANGE}` est un appareil **utilisateur** : HTT
 | `sophia-wg-filter.service` | charge le filtre au démarrage, avant le réseau, puis lance le garde-fou |
 | `wg-filter-check.sh` | **garde-fou** : relit tout le ruleset avec le nft d'OVN-Kubernetes ; illisible → supprime la table et alerte dans le journal (le cluster prime, le VPN n'est **jamais** coupé) |
 | `sophia-wg-filter-check.{service,timer}` | relance le garde-fou 3 min après le démarrage puis toutes les 15 min (mises à jour d'OKD) |
+| `wg-etat.py`, `sophia-wg-etat.{service,timer}` | **état de wg0 en métrique**, chaque minute : interface active, pairs, poignées de main ; lecture seule au noyau, aucune clé lue ni écrite (section 5) |
+| `wg-etat.py`, `sophia-wg-etat.{service,timer}` | **état de wg0 en métrique**, chaque minute : interface active, pairs, poignées de main ; lecture seule au noyau, aucune clé lue ni écrite (section 5) |
 | `test-garde-fou-metrique.sh` | banc local, **sous Linux seulement** : compare l'ancien et le nouveau garde-fou avec de faux `crictl`, `podman`, `nft` et `logger` |
 | `test-nft-ovn.sh` | teste expression par expression ce que le nft d'OVN sait relire (tables sans hook, supprimées aussitôt) |
 | `add-peer.sh` | ajoute un appareil : nom, adresse, **clé publique** ; contrôles (format, doublons, plage), sauvegarde du profil, application sans couper les tunnels ; si l'application échoue, s'arrête (code 2) avec le pair écrit dans le profil, **sans jamais relancer `wg0`** |
@@ -160,6 +162,67 @@ C'est le seul chemin d'administration : un changement du garde-fou s'installe av
 1. **Banc, avant toute installation** : `bash deploy/okd/host/wireguard/test-garde-fou-metrique.sh <copie de l'ancien script>`, à la racine du dépôt, sous Linux. Il croise 5 scénarios d'OVN-Kubernetes et 3 états du fichier de métrique (inscriptible, absent, en erreur) ; le code de sortie et la suite exacte des actions doivent être identiques. Attendu : `AUCUN ÉCART (15 cas)` ; sinon, on n'installe pas. Le banc refuse de tourner sans `sed` GNU (code 2) : le garde-fou utilise `\+` dans ses expressions, que le `sed` BSD ne comprend pas, et un banc lancé ailleurs ne prouverait pas le comportement du nœud.
 2. **Installation**, hors de l'heure d'usage, la session d'administration restant ouverte : `bash -n`, ancien script mis de côté sur le nœud, installation, puis **un passage identique à celui de la minuterie**, sans recharger le filtre ni redémarrer `sophia-wg-filter.service`. Attendu : `garde-fou=0`, `sophia_wg_filter_code 0` et un horodatage dans le fichier, table présente ; au passage suivant de la minuterie, l'horodatage avance.
 3. **Retour arrière en une commande** : réinstaller l'ancien script mis de côté et le lancer une fois.
+
+### État de wg0 en métrique
+
+Le garde-fou dit si le filtre est lisible ; il ne dit pas si le VPN fonctionne. `wg-etat.py`, lancé chaque minute par `sophia-wg-etat.timer`, lit l'état de wg0 au noyau, par la famille netlink générique « wireguard » (la requête de `wg show`) : le nœud n'a pas `wireguard-tools`, wg0 étant géré par NetworkManager. Bibliothèque standard seulement.
+
+- **Écrit** dans `${SOPHIA_VAR_DIR}/metrics/wg_etat.prom` : `sophia_wg_interface_up`, `sophia_wg_lecture_ok`, `sophia_wg_pairs`, `sophia_wg_pairs_actifs` (poignée de main de moins de 180 s), `sophia_wg_derniere_poignee_secondes`, `sophia_wg_etat_horodatage_secondes`.
+- **Ne lit ni n'écrit aucune clé** : la réponse du noyau contient la clé privée de wg0 et les clés prépartagées, que le script ignore ; seules la clé publique (pour compter les pairs, en mémoire) et l'heure de poignée de main sont extraites. Il n'agit jamais sur wg0, ses pairs ou le filtre.
+- **Alertes** ([`../../monitoring/42-vpn-etat.yaml`](../../monitoring/42-vpn-etat.yaml)) : wg0 absente ou arrêtée depuis 2 min (critical) ; aucune poignée de main depuis 30 min (warning ; le seuil est expliqué en tête du fichier) ; état non mesuré depuis 5 min ou lecture en échec (warning). `node_network_up` de la plateforme ne convient pas : il vaut toujours 0 pour WireGuard.
+
+Mise en place, sans effet sur le service :
+
+```bash
+envsubst '$SOPHIA_VAR_DIR' < wg-etat.py > wg-etat.rendu.py
+# sur le nœud, après copie du rendu et des deux unités dans le dossier personnel de core :
+sudo install -m 644 wg-etat.rendu.py /etc/sophia/wg-etat.py
+sudo install -m 644 sophia-wg-etat.service sophia-wg-etat.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start sophia-wg-etat.service
+cat ${SOPHIA_VAR_DIR}/metrics/wg_etat.prom
+```
+
+Attendu : `sophia_wg_interface_up 1`, `sophia_wg_lecture_ok 1`, le nombre de pairs du profil, au moins un pair actif (le poste d'administration), une heure récente. Ensuite seulement les alertes (avant la première mesure, l'alerte « état muet » partirait), puis le minuteur :
+
+```bash
+oc diff -f ../../monitoring/42-vpn-etat.yaml
+oc apply -f ../../monitoring/42-vpn-etat.yaml --dry-run=server
+oc apply -f ../../monitoring/42-vpn-etat.yaml
+sudo systemctl enable --now sophia-wg-etat.timer
+```
+
+Reste à faire : un chien de garde **hors de la plateforme**, qui alerte quand la supervision elle-même se tait.
+
+### État de wg0 en métrique
+
+Le garde-fou dit si le filtre est lisible ; il ne dit pas si le VPN fonctionne. `wg-etat.py`, lancé chaque minute par `sophia-wg-etat.timer`, lit l'état de wg0 au noyau, par la famille netlink générique « wireguard » (la requête de `wg show`) : le nœud n'a pas `wireguard-tools`, wg0 étant géré par NetworkManager. Bibliothèque standard seulement.
+
+- **Écrit** dans `${SOPHIA_VAR_DIR}/metrics/wg_etat.prom` : `sophia_wg_interface_up`, `sophia_wg_lecture_ok`, `sophia_wg_pairs`, `sophia_wg_pairs_actifs` (poignée de main de moins de 180 s), `sophia_wg_derniere_poignee_secondes`, `sophia_wg_etat_horodatage_secondes`.
+- **Ne lit ni n'écrit aucune clé** : la réponse du noyau contient la clé privée de wg0 et les clés prépartagées, que le script ignore ; seules la clé publique (pour compter les pairs, en mémoire) et l'heure de poignée de main sont extraites. Il n'agit jamais sur wg0, ses pairs ou le filtre.
+- **Alertes** ([`../../monitoring/42-vpn-etat.yaml`](../../monitoring/42-vpn-etat.yaml)) : wg0 absente ou arrêtée depuis 2 min (critical) ; aucune poignée de main depuis 30 min (warning ; le seuil est expliqué en tête du fichier) ; état non mesuré depuis 5 min ou lecture en échec (warning). `node_network_up` de la plateforme ne convient pas : il vaut toujours 0 pour WireGuard.
+
+Mise en place, sans effet sur le service. Rendu du gabarit, puis, sur le nœud, après copie du rendu et des deux unités dans le dossier personnel de `core` :
+
+```bash
+envsubst '$SOPHIA_VAR_DIR' < wg-etat.py > wg-etat.rendu.py
+sudo install -m 644 wg-etat.rendu.py /etc/sophia/wg-etat.py
+sudo install -m 644 sophia-wg-etat.service sophia-wg-etat.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start sophia-wg-etat.service
+cat ${SOPHIA_VAR_DIR}/metrics/wg_etat.prom
+```
+
+Attendu : `sophia_wg_interface_up 1`, `sophia_wg_lecture_ok 1`, le nombre de pairs du profil, au moins un pair actif (le poste d'administration), une heure récente. Ensuite seulement les alertes (avant la première mesure, l'alerte « état muet » partirait), puis le minuteur :
+
+```bash
+oc diff -f ../../monitoring/42-vpn-etat.yaml
+oc apply -f ../../monitoring/42-vpn-etat.yaml --dry-run=server
+oc apply -f ../../monitoring/42-vpn-etat.yaml
+sudo systemctl enable --now sophia-wg-etat.timer
+```
+
+Reste à faire : un chien de garde **hors de la plateforme**, qui alerte quand la supervision elle-même se tait.
 
 ### Bornes de temps
 

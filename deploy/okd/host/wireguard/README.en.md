@@ -31,6 +31,8 @@ Any address outside `${VPN_ADMIN_RANGE}` is a **user** device: HTTP/HTTPS only.
 | `wg-filter-check.sh` | **safeguard**: re-reads the whole ruleset with OVN-Kubernetes' nft; unreadable → deletes the table and raises a journal alert (the cluster comes first, the VPN is **never** cut) |
 | `test-garde-fou-metrique.sh` | local bench, **Linux only**: compares the old and new safeguard with fake `crictl`, `podman`, `nft` and `logger` |
 | `sophia-wg-filter-check.{service,timer}` | re-runs the safeguard 3 min after boot, then every 15 min (OKD updates) |
+| `wg-etat.py`, `sophia-wg-etat.{service,timer}` | **wg0 state as a metric**, every minute: interface up, peers, handshakes; read-only from the kernel, no key read or written (section 5) |
+| `wg-etat.py`, `sophia-wg-etat.{service,timer}` | **wg0 state as a metric**, every minute: interface up, peers, handshakes; read-only from the kernel, no key read or written (section 5) |
 | `test-nft-ovn.sh` | tests, expression by expression, what OVN's nft can read back (hook-less tables, deleted immediately) |
 | `add-peer.sh` | adds a device: name, address, **public key**; checks (format, duplicates, range), profile backup, applied without dropping tunnels; if applying fails, stops (code 2) with the peer written in the profile, **never restarting `wg0`** |
 
@@ -160,6 +162,67 @@ This is the only administration path: a change to the safeguard is installed wit
 1. **Bench, before any installation**: `bash deploy/okd/host/wireguard/test-garde-fou-metrique.sh <copy of the old script>`, at the repository root, on Linux. It crosses 5 OVN-Kubernetes scenarios with 3 states of the metric file (writable, missing, in error); the exit code and the exact sequence of actions must be identical. Expected: `AUCUN ÉCART (15 cas)`; otherwise, do not install. The bench refuses to run without GNU `sed` (code 2): the safeguard uses `\+` in its expressions, which BSD `sed` does not understand, and a bench run elsewhere would not prove the node's behavior.
 2. **Installation**, outside usage hours, with the administration session kept open: `bash -n`, old script set aside on the node, installation, then **one run identical to the timer's**, without reloading the filter or restarting `sophia-wg-filter.service`. Expected: `garde-fou=0`, `sophia_wg_filter_code 0` and a timestamp in the file, table present; on the timer's next run, the timestamp moves forward.
 3. **Rollback in one command**: reinstall the old script set aside and run it once.
+
+### wg0 state as a metric
+
+The safeguard says whether the filter is readable; it does not say whether the VPN works. `wg-etat.py`, run every minute by `sophia-wg-etat.timer`, reads wg0's state from the kernel through the generic netlink family "wireguard" (the request of `wg show`): the node has no `wireguard-tools`, wg0 being managed by NetworkManager. Standard library only.
+
+- **Writes** to `${SOPHIA_VAR_DIR}/metrics/wg_etat.prom`: `sophia_wg_interface_up`, `sophia_wg_lecture_ok`, `sophia_wg_pairs`, `sophia_wg_pairs_actifs` (handshake less than 180 s old), `sophia_wg_derniere_poignee_secondes`, `sophia_wg_etat_horodatage_secondes`.
+- **Reads and writes no key**: the kernel's answer contains wg0's private key and the preshared keys, which the script ignores; only the public key (to count peers, in memory) and the handshake time are extracted. It never acts on wg0, its peers or the filter.
+- **Alerts** ([`../../monitoring/42-vpn-etat.yaml`](../../monitoring/42-vpn-etat.yaml)): wg0 missing or down for 2 min (critical); no handshake for 30 min (warning; the threshold is explained at the top of the file); state not measured for 5 min or read failure (warning). The platform's `node_network_up` does not fit: it is always 0 for WireGuard.
+
+Setup, with no effect on the service:
+
+```bash
+envsubst '$SOPHIA_VAR_DIR' < wg-etat.py > wg-etat.rendu.py
+# on the node, after copying the rendered file and both units to core's home directory:
+sudo install -m 644 wg-etat.rendu.py /etc/sophia/wg-etat.py
+sudo install -m 644 sophia-wg-etat.service sophia-wg-etat.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start sophia-wg-etat.service
+cat ${SOPHIA_VAR_DIR}/metrics/wg_etat.prom
+```
+
+Expected: `sophia_wg_interface_up 1`, `sophia_wg_lecture_ok 1`, the profile's number of peers, at least one active peer (the administration workstation), a recent time. Only then the alerts (before the first measurement, the "silent state" alert would fire), then the timer:
+
+```bash
+oc diff -f ../../monitoring/42-vpn-etat.yaml
+oc apply -f ../../monitoring/42-vpn-etat.yaml --dry-run=server
+oc apply -f ../../monitoring/42-vpn-etat.yaml
+sudo systemctl enable --now sophia-wg-etat.timer
+```
+
+Still to do: a watchdog **outside the platform**, which alerts when monitoring itself goes silent.
+
+### wg0 state as a metric
+
+The safeguard says whether the filter is readable; it does not say whether the VPN works. `wg-etat.py`, run every minute by `sophia-wg-etat.timer`, reads wg0's state from the kernel through the generic netlink family "wireguard" (the request of `wg show`): the node has no `wireguard-tools`, wg0 being managed by NetworkManager. Standard library only.
+
+- **Writes** to `${SOPHIA_VAR_DIR}/metrics/wg_etat.prom`: `sophia_wg_interface_up`, `sophia_wg_lecture_ok`, `sophia_wg_pairs`, `sophia_wg_pairs_actifs` (handshake less than 180 s old), `sophia_wg_derniere_poignee_secondes`, `sophia_wg_etat_horodatage_secondes`.
+- **Reads and writes no key**: the kernel's answer contains wg0's private key and the preshared keys, which the script ignores; only the public key (to count peers, in memory) and the handshake time are extracted. It never acts on wg0, its peers or the filter.
+- **Alerts** ([`../../monitoring/42-vpn-etat.yaml`](../../monitoring/42-vpn-etat.yaml)): wg0 missing or down for 2 min (critical); no handshake for 30 min (warning; the threshold is explained at the top of the file); state not measured for 5 min or read failure (warning). The platform's `node_network_up` does not fit: it is always 0 for WireGuard.
+
+Setup, with no effect on the service. Render the template, then, on the node, after copying the rendered file and both units to `core`'s home directory:
+
+```bash
+envsubst '$SOPHIA_VAR_DIR' < wg-etat.py > wg-etat.rendu.py
+sudo install -m 644 wg-etat.rendu.py /etc/sophia/wg-etat.py
+sudo install -m 644 sophia-wg-etat.service sophia-wg-etat.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start sophia-wg-etat.service
+cat ${SOPHIA_VAR_DIR}/metrics/wg_etat.prom
+```
+
+Expected: `sophia_wg_interface_up 1`, `sophia_wg_lecture_ok 1`, the profile's number of peers, at least one active peer (the administration workstation), a recent time. Only then the alerts (before the first measurement, the "silent state" alert would fire), then the timer:
+
+```bash
+oc diff -f ../../monitoring/42-vpn-etat.yaml
+oc apply -f ../../monitoring/42-vpn-etat.yaml --dry-run=server
+oc apply -f ../../monitoring/42-vpn-etat.yaml
+sudo systemctl enable --now sophia-wg-etat.timer
+```
+
+Still to do: a watchdog **outside the platform**, which alerts when monitoring itself goes silent.
 
 ### Time bounds
 

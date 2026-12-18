@@ -17,7 +17,7 @@ Une brique n'est dite déployée que si elle tourne **et** que sa recette reprod
 | Capacité | État | Détail | Recette ou fiche |
 |---|---|---|---|
 | Cluster OKD à un nœud sur serveur physique | Déployé | namespaces par zone de sécurité, quotas et classes de priorité par namespace | [`deploy/`](../deploy/README.md), [`okd/cluster/`](../deploy/okd/cluster/README.md) |
-| Accès par VPN seulement | Déployé | filtre du VPN sur le nœud, avec un garde-fou qui retire la table et alerte si elle devient illisible | [`okd/host/wireguard/`](../deploy/okd/host/wireguard/README.md) |
+| Accès par VPN seulement | Déployé | filtre du VPN sur le nœud, avec un garde-fou borné qui retire la table et alerte si elle devient illisible ; état de wg0 en métrique et alertes ; chien de garde hors de la plateforme à venir | [`okd/host/wireguard/`](../deploy/okd/host/wireguard/README.md) |
 | Stockage local persistant | Déployé | volumes locaux désignés, volumes logiques dédiés pour les données qui grossissent | [stockage persistant](../deploy/stockage-persistant.md) |
 | Refus par défaut en entrée | Déployé, extension en cours | en place dans les applications, l'orchestration, la mémoire, l'identité et la forge ; les autres namespaces suivent | [sécurité](security.md) |
 | Images figées par empreinte et veille des failles | En cours | inventaire, scanner local, alerte ; montée de version décidée, jamais automatique | [sécurité](security.md#améliorations-prévues) |

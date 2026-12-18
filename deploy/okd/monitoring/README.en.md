@@ -24,6 +24,8 @@ node exporter (GPU, .prom) ────────┼─ Prometheus ┤
 | Volume fill alert, at 80% then 90% | in service |
 | VPN filter safeguard writing its code as a metric | in service |
 | Daily etcd snapshot writing its code as a metric, and its 2 rules (`41-etcd-sauvegarde.yaml`) | in service |
+| wg0 state as a metric (interface, peers, handshakes), and its 3 rules (`42-vpn-etat.yaml`) | in service; watchdog outside the platform to come |
+| wg0 state as a metric (interface, peers, handshakes), and its 3 rules (`42-vpn-etat.yaml`) | in service; watchdog outside the platform to come |
 | Administrator notification by Telegram, for every actionable alert of the SophIA namespaces and of the OKD platform: one message per problem, then "Resolved" | in service; real test received |
 | Platform e-mail notification | removed: Telegram only |
 | Webhook to the dispatcher (`30-` and `31-alertmanager-config…yaml`, `/v1/alertes` receiver) for `sophia-core` and `sophia-workflow` | in service: the dispatcher **logs** each alert, for the life of its pod |
@@ -70,6 +72,8 @@ node exporter (GPU, .prom) ────────┼─ Prometheus ┤
 | `alertes-telegram-ajout.py` | adds the Telegram receiver and its leading route to the general configuration of an Alertmanager (`main` or `user-workload`); `--telegram-seul` removes the platform's former e-mail; `masque` to compare before and after without displaying anything; replayable |
 | `40-node-metrics.yaml` | node exporter (Deployment, Service, ServiceMonitor, NetworkPolicy) and its 8 rules: VPN filter removed, check impossible, safeguard silent; GPU not measurable, memory full, temperature; volume almost full (80%), full (90%) |
 | `41-etcd-sauvegarde.yaml` | 2 rules for the daily etcd snapshot: last snapshot failed or refused, no success for 26 h |
+| `42-vpn-etat.yaml` | 3 rules for wg0's state: interface down, no handshake for 30 min, silent state |
+| `42-vpn-etat.yaml` | 3 rules for wg0's state: interface down, no handshake for 30 min, silent state |
 | `node-metrics/exporteur.py` | exporter code, standard library only |
 | `alertmanager-main-ajout.py` | adds the dispatcher receiver and its leading route to the `alertmanager-main` configuration, removing nothing; replayable (planned) |
 

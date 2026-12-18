@@ -17,7 +17,7 @@ A brick is only called deployed if it runs **and** its reproducible recipe, or i
 | Capability | State | Detail | Recipe or page |
 |---|---|---|---|
 | Single-node OKD cluster on a physical server | Deployed | namespaces per security zone, quotas and priority classes per namespace | [`deploy/`](../deploy/README.en.md), [`okd/cluster/`](../deploy/okd/cluster/README.en.md) |
-| Access through the VPN only | Deployed | VPN filter on the node, with a safeguard that removes the table and alerts if it becomes unreadable | [`okd/host/wireguard/`](../deploy/okd/host/wireguard/README.en.md) |
+| Access through the VPN only | Deployed | VPN filter on the node, with a bounded safeguard that removes the table and alerts if it becomes unreadable; wg0 state as a metric with alerts; watchdog outside the platform to come | [`okd/host/wireguard/`](../deploy/okd/host/wireguard/README.en.md) |
 | Persistent local storage | Deployed | named local volumes, dedicated logical volumes for data that grows | [persistent storage](../deploy/stockage-persistant.en.md) |
 | Default ingress deny | Deployed, extension in progress | in place in the applications, orchestration, memory, identity and forge; the other namespaces follow | [security](security.en.md) |
 | Images pinned by digest and vulnerability watch | In progress | inventory, local scanner, alert; version upgrades decided, never automatic | [security](security.en.md#planned-improvements) |

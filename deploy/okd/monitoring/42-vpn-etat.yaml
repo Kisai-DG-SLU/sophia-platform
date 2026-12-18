@@ -1,0 +1,40 @@
+# Alertes sur l'état de wg0, routées vers l'administrateur comme les autres (severity, étiquette sophia=oui).
+# La métrique est écrite sur le nœud par ../host/wireguard/wg-etat.py et collectée par l'exporteur du nœud
+# (40-node-metrics.yaml), dans le même namespace. node_network_up{device="wg0"} de node-exporter ne convient pas :
+# il vaut toujours 0 pour WireGuard (operstate « unknown ») et porte le namespace openshift-monitoring.
+#
+# Seuil des poignées de main : 30 min. Un pair en ligne envoie un keepalive toutes les 25 s (add-peer.sh), ce qui
+# renouvelle sa poignée de main toutes les 2 min environ. Sur 14 jours mesurés sur l'installation de référence, wg0
+# n'est jamais resté 30 min sans recevoir de paquet (node_network_receive_packets_total, minimum 12 paquets par
+# 30 min) ; il est resté 3 fois 15 min sans paquet, une nuit. Le seuil de 30 min n'aurait donc donné aucune fausse alerte. Une
+# absence longue de tous les appareils (voyage, appareils éteints) en donnerait une, sans gravité (warning).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sophia-alertes-vpn
+  namespace: sophia-inference
+  labels: { sophia: oui }
+spec:
+  groups:
+    - name: sophia-vpn
+      rules:
+        - alert: SophiaVPNInterfaceTombee
+          expr: max(sophia_wg_interface_up) == 0
+          for: 2m
+          labels: { severity: critical, sophia: oui }
+          annotations:
+            summary: "wg0 absente ou arrêtée sur le nœud : plus d'accès d'administration par le VPN"
+            action: "Depuis le réseau local ou la console de gestion à distance du serveur : journalctl -u NetworkManager ; voir deploy/okd/host/wireguard/README.md"
+        - alert: SophiaVPNSansPoigneeDeMain
+          expr: max(sophia_wg_interface_up) == 1 and (time() - max(sophia_wg_derniere_poignee_secondes)) > 1800
+          for: 5m
+          labels: { severity: warning, sophia: oui }
+          annotations:
+            summary: "Aucun pair du VPN n'a fait de poignée de main depuis plus de 30 min : appareils hors ligne, ou VPN injoignable de l'extérieur (box, adresse publique)"
+        - alert: SophiaVPNEtatMuet
+          expr: (time() - max(sophia_wg_etat_horodatage_secondes)) > 300 or absent(sophia_wg_etat_horodatage_secondes) or (max(sophia_wg_lecture_ok) == 0 and max(sophia_wg_interface_up) == 1)
+          for: 5m
+          labels: { severity: warning, sophia: oui }
+          annotations:
+            summary: "État de wg0 non mesuré depuis plus de 5 min (minuteur sophia-wg-etat arrêté, ou lecture netlink en échec)"
+            action: "systemctl list-timers sophia-wg-etat.timer ; journalctl -u sophia-wg-etat"
