@@ -1,6 +1,6 @@
 # Module Cuisine — menus, recettes et courses d'un foyer
 
-Module privé construit sur SophIA : il tient le **planning des repas** d'un foyer (midi et soir, par personne), son **catalogue de recettes** et sa **liste de courses**. Le modèle **invente** des recettes ; des **règles décident** si elles entrent au catalogue.
+Module privé construit sur SophIA : il tient le **planning des repas** d'un foyer (midi et soir, par personne), son **catalogue de recettes** et sa **liste de courses**, calculée depuis les repas prévus et suivie en direct par le [module Courses](../courses/README.md). Le modèle **invente** des recettes ; des **règles décident** si elles entrent au catalogue.
 
 | | |
 |---|---|

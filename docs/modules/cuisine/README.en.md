@@ -1,6 +1,6 @@
 # Cooking module — a household's menus, recipes and shopping
 
-A private module built on SophIA: it keeps a household's **meal plan** (lunch and dinner, per person), its **recipe catalogue** and its **shopping list**. The model **invents** recipes; **rules decide** whether they enter the catalogue.
+A private module built on SophIA: it keeps a household's **meal plan** (lunch and dinner, per person), its **recipe catalogue** and its **shopping list**, computed from the planned meals and followed live by the [Courses module](../courses/README.en.md). The model **invents** recipes; **rules decide** whether they enter the catalogue.
 
 | | |
 |---|---|
