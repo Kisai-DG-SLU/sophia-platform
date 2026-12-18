@@ -418,7 +418,7 @@ The whole service is tested in memory against fakes (vector database with filter
 ## Next
 
 - Administration tool: **rebuilding the index** from the registry and the texts, and listing what remains under `attente/` with no pending version in the registry.
-- **MCP façade** for the agents, and the chat's memory tool, under the person's token.
+- **MCP façade** for the agents. The chat's memory tool, under the person's token, is in service ([dashboard](../../apps/chat-interface/README.en.md)).
 - Agents beyond `public` once the dispatcher passes on the person being served.
 - Changing a document's level, through a dedicated action; real renaming.
 - Images, through the vision model; ingestion rebuilt, writing through `proposer`.

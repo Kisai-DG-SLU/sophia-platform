@@ -418,7 +418,7 @@ Tout le service est éprouvé en mémoire contre des faux (base vectorielle avec
 ## Ensuite
 
 - Outil d'administration : **reconstruction de l'index** depuis le registre et les textes, et liste de ce qui reste sous `attente/` sans version en attente au registre.
-- **Façade MCP** pour les agents, et outil mémoire du chat, sous le jeton de la personne.
+- **Façade MCP** pour les agents. L'outil mémoire du chat, sous le jeton de la personne, est en service ([dashboard](../../apps/chat-interface/README.md)).
 - Agents au-delà de `public` quand le répartiteur transmettra la personne servie.
 - Changement de niveau d'un document, par un geste dédié ; vrai renommage.
 - Images, par le modèle de vision ; ingestion reconstruite, écrite par `proposer`.

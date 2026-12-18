@@ -117,4 +117,4 @@ The dashboard's "Memory" page, which deposits, keeps versions and validates, is 
 
 ### Next
 
-Rebuilding the index through an administration tool; the MCP façade for agents and the chat's memory tool; rebuilding ingestion (reading from object storage with each document's author, writing through `proposer`); the graph.
+Rebuilding the index through an administration tool; the MCP façade for agents; rebuilding ingestion (reading from object storage with each document's author, writing through `proposer`); the graph.

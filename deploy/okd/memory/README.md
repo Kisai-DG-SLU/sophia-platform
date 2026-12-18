@@ -117,4 +117,4 @@ La page « Mémoire » du dashboard, qui verse, range en versions et valide, est
 
 ### Ensuite
 
-Reconstruction de l'index par un outil d'administration ; façade MCP pour les agents et outil mémoire du chat ; reconstruction de l'ingestion (lecture dans le stockage objet avec l'auteur de chaque document, écriture par `proposer`) ; le graphe.
+Reconstruction de l'index par un outil d'administration ; façade MCP pour les agents ; reconstruction de l'ingestion (lecture dans le stockage objet avec l'auteur de chaque document, écriture par `proposer`) ; le graphe.
