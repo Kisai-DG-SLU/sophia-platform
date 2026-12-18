@@ -23,6 +23,7 @@ exporteur du nœud (GPU, .prom) ────┼─ Prometheus ┤
 | Exporteur du nœud : GPU par NVML, fichiers `.prom` déposés par les scripts du nœud, occupation des volumes (`/var` et chaque volume logique monté sous `/var/mnt`) ; classe `sophia-agents` | en service |
 | Alerte de remplissage des volumes, à 80 % puis 90 % | en service |
 | Garde-fou du filtre VPN qui écrit son code en métrique | en service |
+| Instantané quotidien d'etcd qui écrit son code en métrique, et ses 2 règles (`41-etcd-sauvegarde.yaml`) | en service |
 | Notification de l'administrateur par Telegram, pour toutes les alertes actionnables des namespaces SophIA et de la plateforme OKD : un message par problème, puis « Résolue » | en service ; essai réel reçu |
 | Envoi par courriel de la plateforme | retiré : Telegram seul |
 | Webhook vers le répartiteur (`30-` et `31-alertmanager-config…yaml`, récepteur `/v1/alertes`) pour `sophia-core` et `sophia-workflow` | en service : le répartiteur **journalise** chaque alerte, dans la vie de son pod |
@@ -68,10 +69,11 @@ exporteur du nœud (GPU, .prom) ────┼─ Prometheus ┤
 | `31-alertmanager-config-sophia-workflow.yaml` | le même, pour les alertes `audience: admin` de `sophia-workflow` (miroirs des dépôts) |
 | `alertes-telegram-ajout.py` | ajoute le récepteur Telegram et sa route en tête à la configuration générale d'un Alertmanager (`main` ou `user-workload`) ; `--telegram-seul` retire l'ancien courriel de la plateforme ; `masque` pour comparer avant et après sans rien afficher ; rejouable |
 | `40-node-metrics.yaml` | exporteur du nœud (Deployment, Service, ServiceMonitor, NetworkPolicy) et ses 8 règles : filtre VPN retiré, vérification impossible, garde-fou muet ; GPU non mesurable, mémoire pleine, température ; volume presque plein (80 %), plein (90 %) |
+| `41-etcd-sauvegarde.yaml` | 2 règles de l'instantané quotidien d'etcd : dernier instantané en échec ou refusé, aucun succès depuis 26 h |
 | `node-metrics/exporteur.py` | code de l'exporteur, bibliothèque standard seulement |
 | `alertmanager-main-ajout.py` | ajoute le récepteur du répartiteur et sa route en tête à la configuration de `alertmanager-main`, sans rien retirer ; rejouable (prévu) |
 
-Le garde-fou du filtre VPN est décrit dans [`../host/wireguard/`](../host/wireguard/).
+Le garde-fou du filtre VPN est décrit dans [`../host/wireguard/`](../host/wireguard/), l'instantané d'etcd dans [`../host/etcd/`](../host/etcd/).
 
 ## Variables
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=SophIA - instantané quotidien d'etcd à 05:10
+
+[Timer]
+# Après la sauvegarde de nuit des données, aux heures creuses.
+OnCalendar=*-*-* 05:10:00
+# Nœud éteint à 05:10 : la sauvegarde part au démarrage suivant (le script réessaie tant que le cluster remonte).
+Persistent=true
+
+[Install]
+WantedBy=timers.target

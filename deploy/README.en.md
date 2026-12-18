@@ -51,6 +51,7 @@ Each directory describes one component: its choices and their reasons, its templ
 | Directory | Content |
 |---|---|
 | [`okd/host/wireguard/`](okd/host/wireguard/) | VPN-only access, node filter and its safeguard |
+| [`okd/host/etcd/`](okd/host/etcd/) | daily etcd snapshot kept on the node, alerts, restore |
 | [`okd/cluster/`](okd/cluster/) | priority classes and per-namespace quotas |
 | [`okd/monitoring/`](okd/monitoring/) | minimal observability: metrics, alert rules, node exporter |
 | [`okd/core/`](okd/core/) | model router, relational database, event bus, durable workflows, dispatcher |

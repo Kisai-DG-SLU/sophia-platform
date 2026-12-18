@@ -43,6 +43,7 @@ Chaque dossier décrit un composant : ses choix et leurs raisons, ses gabarits (
 | Dossier | Contenu |
 |---|---|
 | [`okd/host/wireguard/`](okd/host/wireguard/) | accès par VPN seulement, filtre du nœud et son garde-fou |
+| [`okd/host/etcd/`](okd/host/etcd/) | instantané quotidien d'etcd gardé sur le nœud, alertes, restauration |
 | [`okd/cluster/`](okd/cluster/) | classes de priorité et quotas par namespace |
 | [`okd/monitoring/`](okd/monitoring/) | observabilité minimale : métriques, règles d'alerte, exporteur du nœud |
 | [`okd/core/`](okd/core/) | routeur de modèles, base relationnelle, bus d'événements, workflows durables, répartiteur |

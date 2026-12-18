@@ -1,0 +1,15 @@
+[Unit]
+Description=SophIA - instantané quotidien d'etcd, gardé sur le nœud
+After=kubelet.service
+
+[Service]
+Type=oneshot
+ExecStart=/etc/sophia/etcd-sauvegarde.sh
+# 2 = refusé (cluster en cours de déploiement ou API injoignable) : signalé par la métrique et l'alerte de retard
+SuccessExitStatus=2
+# Un oneshot n'a pas de délai par défaut : borné au-delà du pire cas du script (3950 s, essais compris).
+TimeoutStartSec=4200
+# Aux heures creuses, sans gêner les services : priorité basse pour le processeur et les disques.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

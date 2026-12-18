@@ -1,0 +1,27 @@
+# Alertes de l'instantané quotidien d'etcd (../host/etcd/). La métrique est écrite sur le nœud par
+# etcd-sauvegarde.sh et collectée par l'exporteur du nœud (40-node-metrics.yaml), dans le même namespace :
+# une règle d'un autre namespace ne la verrait pas. Une sauvegarde n'est acquise qu'avec un contrôle qui alerte.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sophia-alertes-etcd
+  namespace: sophia-inference
+  labels: { sophia: oui }
+spec:
+  groups:
+    - name: sophia-etcd
+      rules:
+        - alert: SophiaEtcdSauvegardeEnEchec
+          expr: max(sophia_etcd_sauvegarde_code) != 0
+          for: 1h
+          labels: { severity: warning, sophia: oui }
+          annotations:
+            summary: "Le dernier instantané d'etcd a échoué (code {{ $value }} : 1 échec, 2 refusé)"
+            action: "journalctl -u sophia-etcd-sauvegarde ; voir deploy/okd/host/etcd/README.md"
+        - alert: SophiaEtcdSauvegardeEnRetard
+          expr: (time() - max(sophia_etcd_sauvegarde_succes_horodatage_secondes)) > 93600 or absent(sophia_etcd_sauvegarde_succes_horodatage_secondes)
+          for: 15m
+          labels: { severity: warning, sophia: oui }
+          annotations:
+            summary: "Aucun instantané d'etcd réussi depuis plus de 26 h (minuteur arrêté, échecs répétés, ou métrique absente)"
+            action: "systemctl list-timers sophia-etcd-sauvegarde.timer ; journalctl -u sophia-etcd-sauvegarde"
